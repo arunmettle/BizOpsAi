@@ -57,3 +57,28 @@ create_task_input = {
     "additionalProperties": False,
 }
 
+# Google Sheets tool
+read_sheet_input = {
+    "type": "object",
+    "properties": {
+        "spreadsheetId": {"type": "string"},
+        "range": {"type": "string"},
+        "summarize": {"type": "boolean"},
+    },
+    "required": ["spreadsheetId"],
+    "additionalProperties": False,
+}
+
+read_sheet_output = {
+    "type": "object",
+    "properties": {
+        "headers": {"type": "array", "items": {"type": "string"}},
+        "rowCount": {"type": "number"},
+        "numericSummary": {"type": "object"},
+        "narrative": {"type": "string"},
+        "sampleRows": {"type": "array", "items": {"type": "object"}},
+        "tooLarge": {"type": "boolean"},
+    },
+    "required": ["headers", "rowCount", "narrative"],
+    "additionalProperties": True,
+}

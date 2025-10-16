@@ -18,6 +18,7 @@ Requires-Dist: tenacity>=8.2
 Requires-Dist: python-multipart>=0.0.9
 Requires-Dist: python-dotenv>=1.0
 Requires-Dist: cryptography>=42.0
+Requires-Dist: itsdangerous>=2.1
 Provides-Extra: dev
 Requires-Dist: pytest>=7.4; extra == "dev"
 Requires-Dist: pytest-asyncio>=0.23; extra == "dev"

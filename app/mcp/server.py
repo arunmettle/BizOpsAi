@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 
 from app.mcp import schemas
 from app.mcp.tools import create_task, summarize_week, unpaid_invoices
+from app.mcp.tools import read_sheet
 
 
 ToolFunc = Callable[[int, dict[str, Any]], Any]
@@ -21,6 +22,13 @@ def _tool_index() -> dict[str, dict[str, Any]]:
             "input_schema": schemas.summarize_week_input,
             "output_schema": schemas.summarize_week_output,
             "run": summarize_week.run,
+        },
+        "read_sheet": {
+            "name": "read_sheet",
+            "description": "Read a Google Sheet range and summarize",
+            "input_schema": schemas.read_sheet_input,
+            "output_schema": schemas.read_sheet_output,
+            "run": read_sheet.run,
         },
         "unpaid_invoices": {
             "name": "unpaid_invoices",
@@ -85,4 +93,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

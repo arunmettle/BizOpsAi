@@ -177,6 +177,46 @@ MCP Endpoints & Services
     - Services/Integrations: `app/services/task_service.py` → `app/integrations/trello_client.py`; reads creds via `app/core/config.py`.
   - Health tool `ping` is inlined in `app/mcp/server.py` and returns `{status: "ok"}`.
 
+- Google Sheets
+  - `POST /mcp/call_tool/read_sheet`
+    - Tool: `app/mcp/tools/read_sheet.py`
+    - Integration: `app/integrations/sheets_client.py` via `make_sheets_client` (uses stored Google OAuth token)
+    - Input: `{ spreadsheetId, range?, summarize? }` (range optional; if omitted, reads the first sheet)
+    - Output: headers, rowCount, numericSummary, narrative, sampleRows + a table component
+    - If not linked: returns `{ needsConnection: true, providers: ["google"] }`
+    - Large sheets: returns `tooLarge: true`, includes samples and asks to specify a narrower `range` (e.g., `Sheet1!A1:F500`).
+
+**Google Sheets Setup**
+- Create OAuth client in Google Cloud
+  - Create a project → configure OAuth consent (add your Google account as a test user if needed).
+  - Create OAuth credentials (Web application).
+  - Authorized redirect URI: `http://localhost:8000/v1/auth/google/callback`.
+  - Enable the Google Sheets API for the project.
+
+- Configure environment
+  - Set in `.env`:
+    - `GOOGLE_CLIENT_ID=<your_client_id>`
+    - `GOOGLE_CLIENT_SECRET=<your_client_secret>`
+    - `APP_BASE_URL=http://localhost:8000`
+    - `OAUTH_REDIRECT_URL=http://localhost:8000/v1/auth/google/callback`
+  - Restart the API (`bash run.sh`) to pick up changes.
+
+- Link Google account (one‑time per tenant)
+  - Open in a browser: `http://localhost:8000/v1/auth/google/start`.
+  - After consent, you should see: `{ "status": "linked", "provider": "google" }`.
+
+- Trigger MCP read_sheet
+  - Spreadsheet ID: found in the URL between `/d/` and `/edit`.
+  - cURL example:
+    - `curl -X POST http://localhost:8000/mcp/call_tool/read_sheet \`
+      `-H "Content-Type: application/json" \`
+      `-d '{"tenantId":1,"args":{"spreadsheetId":"<sheet_id>","range":"Sheet1!A1:F","summarize":true}}'`
+  - PowerShell example:
+    - `$body = '{"tenantId":1,"args":{"spreadsheetId":"<sheet_id>","range":"Sheet1!A1:F","summarize":true}}'`
+    - `(Invoke-RestMethod -Method Post -Uri http://localhost:8000/mcp/call_tool/read_sheet -ContentType application/json -Body $body).data.result | ConvertTo-Json -Depth 6`
+  - Range is optional. If omitted, the first sheet is read. If the sheet is large, the response includes `tooLarge: true` and guidance to narrow the range (e.g., `Sheet1!A1:F500`).
+  - In production, `tenantId` is derived from auth; in local dev pass `tenantId: 1` unless you’ve created more tenants.
+
 
 ChatGPT Apps SDK Manifest (example)
 

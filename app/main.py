@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.v1 import dev as dev_router
 from app.api.v1 import health as health_router
@@ -37,6 +38,10 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["*"],
     )
+
+    # OAuth requires server-side session storage for state/nonce
+    session_secret = settings.encryption_key or "dev-session-secret"
+    app.add_middleware(SessionMiddleware, secret_key=session_secret, same_site="lax")
     return app
 
 

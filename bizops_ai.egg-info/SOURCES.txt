@@ -28,6 +28,7 @@ app/mcp/schemas.py
 app/mcp/server.py
 app/mcp/tools/__init__.py
 app/mcp/tools/create_task.py
+app/mcp/tools/read_sheet.py
 app/mcp/tools/summarize_week.py
 app/mcp/tools/unpaid_invoices.py
 app/scripts/seed.py
